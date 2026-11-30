@@ -30,11 +30,28 @@ const removeTailingHash = (text: string) => {
 let heading1Count = 1;
 
 const maxLevel = siteConfig.toc.depth;
+
+/*
+   预先把条目拍平，并标出每个条目「是不是下级标题」「归属哪个一级标题」。
+   渲染时把这些信息写进 data-* 属性，折叠与展开全部交给 CSS + 脚本按需切换，
+   不需要在模板里做条件嵌套。
+*/
+let currentParentIndex = -1;
+const tocItems = headings
+	.filter((heading) => heading.depth < minDepth + maxLevel)
+	.map((heading, index) => {
+		const isChild = heading.depth > minDepth;
+		if (!isChild) currentParentIndex = index;
+		return { heading, isChild, parentIndex: currentParentIndex };
+	});
 ---
 {isPostsRoute &&
 <table-of-contents class:list={[className, "group", "relative z-0"]}>
-    {headings.filter((heading) => heading.depth < minDepth + maxLevel).map((heading) =>
-            <a href={`#${heading.slug}`} class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+    {tocItems.map(({ heading, isChild, parentIndex }) =>
+            <a href={`#${heading.slug}`}
+               data-child={isChild ? "true" : undefined}
+               data-parent={isChild ? String(parentIndex) : undefined}
+               class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
         hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
     ">
                 <div class:list={["transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold",
@@ -70,6 +87,18 @@ const maxLevel = siteConfig.toc.depth;
         pointer-events: none;
     }
 
+    /*
+        默认只列一级标题，下级折叠起来。脚本会把当前阅读到的那条一级标题的
+        data-expanded 设成 true，它的下级才会展开 —— 这样目录不会一上来就
+        铺满整屏，读的时候又始终能看到正在读的那一段。
+    */
+    table-of-contents a[data-child="true"] {
+        display: none;
+    }
+    table-of-contents a[data-child="true"][data-expanded="true"] {
+        display: flex;
+    }
+
     table-of-contents .visible .toc-label {
         color: oklch(0.55 0.12 var(--hue));
     }
@@ -96,6 +125,10 @@ class TableOfContents extends HTMLElement {
     tocEntries: HTMLAnchorElement[] = [];
     active: boolean[] = [];
     activeIndicator: HTMLElement | null = null;
+    /** 该条目是否为下级标题（由模板写进 data-child） */
+    isChild: boolean[] = [];
+    /** 该条目归属的一级标题下标；一级标题指向自己 */
+    parentIndex: number[] = [];
 
     initialized = false;
 
@@ -127,6 +160,19 @@ class TableOfContents extends HTMLElement {
         let min = this.active.length - 1, max = -1;
         while (i >= 0 && !this.active[i]) { i--; }
         while (i >= 0 && this.active[i]) { min = Math.min(min, i); max = Math.max(max, i); i--; }
+
+        /*
+           折叠展开：只展开「当前阅读到的那条一级标题」的下级。
+           用 min 而不是「第一个 true」—— min 是当前连续激活区间的起点，
+           也就是正在读的那一段；多个不连续区间同时可见时这样更贴近阅读位置。
+           必须在读取几何之前做 —— 被折叠的条目是 display: none，
+           getBoundingClientRect 全是 0，指示器位置会算飞。
+        */
+        const expandedParent = min <= max ? (this.parentIndex[min] ?? -1) : -1;
+        this.tocEntries.forEach((el, k) => {
+            if (!this.isChild[k]) return;
+            el.dataset.expanded = String(this.parentIndex[k] === expandedParent);
+        });
 
         // Read all geometry first (batch), then write styles afterwards.
         // This avoids forcing a reflow on every scroll frame.
@@ -299,6 +345,13 @@ class TableOfContents extends HTMLElement {
         );
 
         if (this.tocEntries.length === 0) return;
+
+        // 层级关系是模板渲染时算好的，这里直接读回来
+        this.isChild = this.tocEntries.map((el) => el.dataset.child === "true");
+        this.parentIndex = this.tocEntries.map((el) => {
+            const p = el.dataset.parent;
+            return p === undefined ? -1 : Number(p);
+        });
 
         this.sections = new Array(this.tocEntries.length);
         this.headings = new Array(this.tocEntries.length);

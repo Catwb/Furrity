@@ -463,30 +463,41 @@ function syncMobileTocState() {
 	setMobileTocOpen(false);
 }
 
-document.addEventListener("click", (event) => {
-	const target = event.target;
-	if (!(target instanceof Element)) return;
+/*
+   只绑定一次。
+   swup 的 scripts 插件会在每次换页时重跑页面里的脚本；这段要是被内联输出，
+   换几次页就会多绑几个 click 监听器 —— 点一下按钮，toggle 被执行 N 次，
+   data-toc-open 来回横跳，表现就是「偶尔点了没反应」。
+*/
+if (!(window as unknown as { __mobileTocBound?: boolean }).__mobileTocBound) {
+	(window as unknown as { __mobileTocBound?: boolean }).__mobileTocBound = true;
 
-	if (target.closest("#mobile-toc-toggle")) {
-		const container = document.getElementById("right-sidebar-container");
-		setMobileTocOpen(container?.getAttribute(TOC_OPEN_ATTR) !== "true");
-		return;
-	}
+	document.addEventListener("click", (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
 
-	if (target.closest("#mobile-toc-overlay")) {
-		setMobileTocOpen(false);
-		return;
-	}
+		if (target.closest("#mobile-toc-toggle")) {
+			const container = document.getElementById("right-sidebar-container");
+			setMobileTocOpen(container?.getAttribute(TOC_OPEN_ATTR) !== "true");
+			return;
+		}
 
-	// 点目录里的锚点后自动收起，否则抽屉会一直盖着正文
-	if (target.closest("#right-sidebar-container a[href^='#']")) {
-		setMobileTocOpen(false);
-	}
-});
+		if (target.closest("#mobile-toc-overlay")) {
+			setMobileTocOpen(false);
+			return;
+		}
 
-// 换页前先收起，避免 swup 替换容器内容时抽屉闪一下
-document.addEventListener("astro:before-swap", () => setMobileTocOpen(false));
-// 换页后重新判断当前页有没有目录
-document.addEventListener("astro:page-load", syncMobileTocState);
+		// 点目录里的锚点后自动收起，否则抽屉会一直盖着正文
+		if (target.closest("#right-sidebar-container a[href^='#']")) {
+			setMobileTocOpen(false);
+		}
+	});
+
+	// 换页前先收起，避免 swup 替换容器内容时抽屉闪一下
+	document.addEventListener("astro:before-swap", () => setMobileTocOpen(false));
+	// 换页后重新判断当前页有没有目录
+	document.addEventListener("astro:page-load", syncMobileTocState);
+}
+
 syncMobileTocState();
 </script>

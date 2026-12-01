@@ -46,6 +46,20 @@
     .btn-card.disabled {
         @apply pointer-events-none text-black/10 dark:text-white/10
     }
+    /*
+       右下角悬浮操作按钮（移动端目录 / 返回顶部）的共用规格。
+       尺寸、圆角、图标字号、强调色、投影只在这里定义一次：
+       之前两个组件各自写一套，结果图标一个 28px 一个 36px、一个有投影一个没有。
+       定位（fixed / right / bottom / z-index）仍由各自组件负责。 */
+    .fab {
+        @apply flex items-center justify-center transition;
+        width: 3.75rem;
+        height: 3.75rem;
+        border-radius: 1rem;
+        color: var(--primary);
+        font-size: 1.75rem;
+        box-shadow: 0 8px 24px -12px oklch(0.5 0.1 var(--hue));
+    }
     .btn-plain {
         @apply transition relative flex items-center justify-center bg-none
         text-black/75 hover:text-[var(--primary)] dark:text-white/75 dark:hover:text-[var(--primary)];

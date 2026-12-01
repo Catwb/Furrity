@@ -187,7 +187,7 @@ const mainPanelTop = siteConfig.banner.enable
             目录重新判断（见文件末尾脚本）。
         -->
         <div id="mobile-toc-overlay" class="mobile-toc-overlay" aria-hidden="true"></div>
-        <button id="mobile-toc-toggle" type="button" class="mobile-toc-toggle btn-card"
+        <button id="mobile-toc-toggle" type="button" class="mobile-toc-toggle btn-card fab"
                 data-visible="false" aria-label="目录" aria-expanded="false" aria-controls="right-sidebar-container">
             <Icon name="material-symbols:list-alt-rounded"></Icon>
         </button>
@@ -341,21 +341,19 @@ const mainPanelTop = siteConfig.banner.enable
     display: none;
   }
 
-  /* 尺寸与返回顶部按钮保持一致 */
+  /* 尺寸/圆角/图标字号/投影由 .fab 统一提供（与返回顶部按钮同一套），
+     这里只负责定位、层级与显隐，避免两个组件各自维护一套而漂移。 */
   .mobile-toc-toggle[data-visible="true"] {
     display: flex;
-    align-items: center;
-    justify-content: center;
     position: fixed;
     right: 1rem;
     bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-    width: 3.75rem;
-    height: 3.75rem;
-    border-radius: 1rem;
     z-index: 45;
-    color: var(--primary);
-    font-size: 1.75rem;
-    box-shadow: 0 8px 24px -12px oklch(0.5 0.1 var(--hue));
+  }
+
+  /* 和返回顶部按钮一致的按下反馈 */
+  .mobile-toc-toggle[data-visible="true"]:active {
+    transform: scale(0.9);
   }
 
   .mobile-toc-overlay {

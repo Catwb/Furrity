@@ -293,6 +293,13 @@ export default defineConfig({
 			include: ["photoswipe"],
 		},
 		build: {
+			// lightningcss 会把媒体查询改写成 Media Queries Level 4 的 range 语法
+			// （min-width:1024px → width>=1024px）。Chrome 104 / Safari 16.4 / Firefox 102
+			// 之前的内核解析不了这种条件，会直接把整个 @media 块判为无效丢弃——
+			// 届时移动端目录抽屉、悬浮按钮等断点内样式全部失效。
+			// 把降级目标压到 range 语法出现之前的版本，lightningcss 就会继续输出
+			// 传统的 min-width / max-width 写法。
+			cssTarget: ["chrome96", "safari15", "firefox95", "edge96"],
 			rollupOptions: {
 				output: {
 					manualChunks(id) {

@@ -300,6 +300,26 @@ const mainPanelTop = siteConfig.banner.enable
    ========================================================================== */
 /* 这两个都是移动端专用，桌面端直接不渲染。
    必须 !important —— .btn-card 里有 display: flex，和 .mobile-toc-toggle 同特异性。 */
+/*
+   兜底（不带媒体查询）：这两个节点默认必须完全隐藏。
+
+   不能把「隐藏」只交给下面的断点块。构建时媒体查询会被 lightningcss 改写成
+   Media Queries Level 4 的 range 语法（max-width:1023px → width<=1023px），
+   不认这种语法的旧内核（iOS Safari < 16.4、Chrome < 104、老版微信 WebView）
+   会把整个 @media 块判为无效直接丢掉。
+
+   那时 .btn-card 的 display:flex 与 bg-[var(--card-bg)] 依然生效，而这个按钮的
+   position/right/bottom/width/height/border-radius/z-index 全在断点块里——于是它
+   退化成 position:static，宽度撑满 .main-grid-wrapper，作为一条全宽纯色带出现在
+   正文区下方，既不是可点的悬浮按钮，也不是任何列表项。
+
+   放在媒体查询之外，任何断点失效都只会导致「不显示」，不会「乱显示」。
+   特异性 0,1,0，低于下面 [data-visible="true"] 的 0,2,0，正常时不影响显隐。 */
+.mobile-toc-toggle,
+.mobile-toc-overlay {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   .mobile-toc-toggle,
   .mobile-toc-overlay {

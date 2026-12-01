@@ -23,11 +23,23 @@ let links: NavBarLink[] = navBarConfig.links.map(
 	},
 );
 
-type FlatNavItem = { name: string; url: string; external?: boolean; depth: number };
+type FlatNavItem = {
+	name: string;
+	url: string;
+	external?: boolean;
+	icon?: string;
+	depth: number;
+};
 function flattenNavItems(items: NavBarLink[], depth = 0): FlatNavItem[] {
 	const result: FlatNavItem[] = [];
 	for (const item of items) {
-		result.push({ name: item.name, url: item.url ?? "/", external: item.external, depth });
+		result.push({
+			name: item.name,
+			url: item.url ?? "/",
+			external: item.external,
+			icon: item.icon,
+			depth,
+		});
 		if (item.children && item.children.length > 0) {
 			result.push(...flattenNavItems(item.children, depth + 1));
 		}
@@ -57,6 +69,17 @@ const linkChildren = links.map((l) =>
                 {siteConfig.title}
             </div>
         </a>
+        <!--
+            菜单图标从 lg 起才显示。
+            768~1023px 这段：品牌区(龙星划空) + 六项菜单(每项 px-5) + 搜索 + 调色板
+            + 主题切换 约 766px，而可用宽度只有 736px —— 不加图标都已经在临界点，
+            再加六个图标约 +132px 会直接溢出。≥1024px 有 992px 可用，加完仍有余量。
+            <768px 走右侧抽屉，那里是纵向列表，图标全程保留。
+
+            布局维持原样：flex，每项宽度按内容走、内容由 .btn-plain 的 justify-center 居中。
+            图标只是插在文字前面，图标↔文字、文字↔箭头统一 4px（gap-1），
+            所以每项内部都是「图标 文字 箭头」的同一节奏。
+        -->
         <div class="hidden md:flex items-center gap-0">
             {links.map((l, i) => {
                 if (l.children && l.children.length > 0) {
@@ -66,22 +89,43 @@ const linkChildren = links.map((l) =>
                                 data-dropdown-btn={dropdownId}
                         >
                             <div class="flex items-center gap-1">
+                                {l.icon && <Icon name={l.icon} class="hidden lg:inline text-[1.125rem] opacity-60"></Icon>}
                                 {l.name}
                                 <Icon name="material-symbols:expand-more" class="text-[1.125rem] transition"></Icon>
                             </div>
                         </button>
-                        <div id={dropdownId} class="absolute top-11 left-0 pt-[0.625rem] transition opacity-0 pointer-events-none"
+                        <!-- 面板相对父项居中（参考 Butterfly 的下拉位置），
+                             行内仍左对齐，于是图标成一条竖线、文字成一条竖线。 -->
+                        <div id={dropdownId} class="absolute top-11 left-1/2 -translate-x-1/2 pt-[0.625rem] transition opacity-0 pointer-events-none"
                              data-dropdown-panel={dropdownId}
                         >
-                            <div class="card-base float-panel p-2 min-w-[12rem] max-h-[70vh] overflow-y-auto">
+                            <!--
+                                面板宽度不设 min-w，让 absolute 容器按 max-content 收缩：
+                                宽度正好等于「最宽那一项 + 两侧 padding」。
+                                于是最宽项占满内容区，行内左对齐看起来就等于居中；
+                                同时每一行的图标、文字都能成列对齐（GoodBoyboy 那个下拉就是这么做的）。
+                                一旦给面板加一个比内容更宽的 min-w，左对齐就会露出右侧空白，
+                                再想「往中间靠」就只能改成居中，字数不同的行便会错开。
+                            -->
+                            <div class="card-base float-panel p-2 max-h-[70vh] overflow-y-auto">
                                 {(linkChildren[i] ?? []).map((child) => (
                                     <a href={child.external ? child.url : url(child.url)}
                                        target={child.external ? "_blank" : null}
-                                       class="flex transition whitespace-nowrap items-center w-full btn-plain scale-animation rounded-lg h-9 font-medium active:scale-95 mb-0.5 last:mb-0"
+                                       class="flex transition whitespace-nowrap items-center w-full px-3 btn-plain scale-animation rounded-lg h-9 font-medium active:scale-95 mb-0.5 last:mb-0"
                                        style={child.depth > 0 ? `padding-left: ${0.75 + child.depth * 1.25}rem` : ''}
                                     >
-                                        {child.name}
-                                        {child.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.75rem] ml-1.5 text-black/[0.25] dark:text-white/[0.25]"></Icon>}
+                                        <!--
+                                            行内左对齐：包一层 w-full 让内容撑满，外层 .btn-plain 的
+                                            justify-center 就没有可居中的余量，各行图标自然落在同一条竖线。
+                                            不能靠给 <a> 加 justify-start —— .btn-plain 在 components 层，
+                                            而 main.css 里 @tailwind components 写在 utilities 之后，
+                                            层序上 components 优先，justify-start 会被吃掉。
+                                        -->
+                                        <span class="flex w-full min-w-0 items-center">
+                                            {child.icon && <Icon name={child.icon} class="hidden lg:inline text-[1rem] mr-2 opacity-60 shrink-0"></Icon>}
+                                            <span class="truncate">{child.name}</span>
+                                            {child.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.75rem] ml-1.5 shrink-0 text-black/[0.25] dark:text-white/[0.25]"></Icon>}
+                                        </span>
                                     </a>
                                 ))}
                             </div>
@@ -92,6 +136,7 @@ const linkChildren = links.map((l) =>
                           class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
                 >
                     <div class="flex items-center">
+                        {l.icon && <Icon name={l.icon} class="hidden lg:inline text-[1.125rem] mr-1 opacity-60"></Icon>}
                         {l.name}
                         {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
                     </div>

@@ -133,39 +133,49 @@ export const siteConfig: SiteConfig = {
 };
 
 export const navBarConfig: NavBarConfig = {
+	// icon 只影响「有没有图标」，不影响布局取向：桌面端图标从 lg 起才显示，
+	// 768~1023px 这段宽度放不下（详见 Navbar.astro 里的说明）。
 	links: [
 		LinkPreset.Home,
 		{
 			name: "友链",
+			icon: "material-symbols:handshake-rounded",
 			children: [
 				{
 					name: "友链列表",
 					url: "/links/",
+					icon: "material-symbols:format-list-bulleted-rounded",
 				},
 				{
 					name: "朋友圈",
 					url: "/fcircle/",
+					icon: "material-symbols:diversity-3-rounded",
 				},
 			],
 		},
 		{
 			name: "页面",
+			icon: "material-symbols:dashboard-rounded",
 			children: [
 				{
 					name: "关于",
 					url: "/about/",
+					icon: "material-symbols:person-rounded",
 				},
 				{
 					name: "小说",
 					url: "/novels/",
+					icon: "material-symbols:menu-book-rounded",
 				},
 				{
 					name: "说说",
 					url: "/shuoshuo/",
+					icon: "material-symbols:chat-rounded",
 				},
 				{
 					name: "加密",
 					url: "/encrypt/",
+					icon: "material-symbols:shield-lock-rounded",
 				},
 			],
 		},
@@ -173,25 +183,30 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Categories,
 		{
 			name: "链接",
+			icon: "material-symbols:bookmarks-rounded",
 			children: [
 				{
 					name: "GitHub",
 					url: "https://github.com/Catwb",
 					external: true,
+					icon: "fa6-brands:github",
 				},
 				{
 					name: "状态面板",
 					url: "https://status.245179.xyz/",
 					external: true,
+					icon: "material-symbols:monitor-heart-rounded",
 				},
 				{
 					name: "音乐馆",
 					url: "https://qymusic.netlify.app/",
 					external: true,
+					icon: "material-symbols:music-note-rounded",
 				},
 				{
 					name: "RSS",
 					url: "/rss.xml",
+					icon: "material-symbols:rss-feed-rounded",
 				},
 			],
 		},

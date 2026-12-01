@@ -183,6 +183,8 @@ export type NavBarLink = {
 	name: string;
 	url?: string;
 	external?: boolean;
+	/** Iconify 图标名，如 "material-symbols:home-rounded"。留空则不渲染图标。 */
+	icon?: string;
 	children?: NavBarLink[];
 };
 

@@ -17,6 +17,7 @@ const links = Astro.props.links;
  * - 折叠动画用 grid-template-rows 0fr→1fr 实现，无需测量高度，
  *   任意嵌套深度都适用；
  * - 图标使用内联 SVG，不依赖页面里是否已定义同名 <symbol>。
+ *   例外是菜单项图标：它改用 <use> 引用 sprite symbol，原因见 labelHtml 上方。
  */
 
 const ICON_CHEVRON_RIGHT = `<svg width="1em" height="1em" viewBox="0 0 24 24" class="transition shrink-0 text-[1.25rem] text-[var(--primary)]"><path fill="currentColor" d="M12.6 12L8.7 8.1q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.6 4.6q.15.15.213.325t.062.375t-.062.375t-.213.325l-4.6 4.6q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7z"/></svg>`;
@@ -36,8 +37,20 @@ function escapeHtml(str: string): string {
 const rowClass =
 	"group flex justify-between items-center w-full py-2 pl-3 pr-1 rounded-lg gap-8 text-left hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition";
 
-const labelHtml = (name: string) =>
-	`<div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">${escapeHtml(name)}</div>`;
+/**
+ * 行首图标：用 <use> 引用 astro-icon 生成的 sprite symbol。
+ *
+ * 这里用 set:html 拼字符串，没法直接放 <Icon> 组件，所以只能引用 symbol。
+ * 安全的前提是：Navbar.astro 的桌面菜单是「无条件渲染 + CSS 隐藏」，
+ * 它已经为同一个 NavBarLink 渲染出全部 <Icon>，symbol 必定存在于同一页面。
+ * 如果哪天把桌面菜单改成条件渲染，移动端抽屉这里就会缺图标。
+ */
+const labelHtml = (name: string, icon?: string) => {
+	const iconHtml = icon
+		? `<svg width="1em" height="1em" class="nav-menu-icon shrink-0"><use href="#ai:${escapeHtml(icon)}"></use></svg>`
+		: "";
+	return `<div class="nav-menu-label flex items-center gap-2.5 min-w-0 transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">${iconHtml}<span class="truncate">${escapeHtml(name)}</span></div>`;
+};
 
 // 行内已带 pl-3 (0.75rem)；层级缩进交给嵌套列表的 margin-left 自然累加，
 // 不再额外叠加 padding，避免深层级被推得太靠右。
@@ -56,7 +69,7 @@ const renderItems = (items: NavBarLink[], depth: number): string =>
 			if (!hasChildren) {
 				return `<li>
 	<a href="${escapeHtml(href)}"${target} class="${rowClass}" ${indentStyle(depth)}>
-		${labelHtml(item.name)}
+		${labelHtml(item.name, item.icon)}
 		${trailingIcon}
 	</a>
 </li>`;
@@ -66,7 +79,7 @@ const renderItems = (items: NavBarLink[], depth: number): string =>
 			const selfEntry = item.url
 				? `<li>
 	<a href="${escapeHtml(href)}"${target} class="${rowClass}" ${indentStyle(depth + 1)}>
-		${labelHtml(item.name)}
+		${labelHtml(item.name, item.icon)}
 		${trailingIcon}
 	</a>
 </li>`
@@ -74,7 +87,7 @@ const renderItems = (items: NavBarLink[], depth: number): string =>
 
 			return `<li data-submenu data-open="false">
 	<button type="button" data-submenu-btn aria-expanded="false" class="nav-submenu-btn ${rowClass}" ${indentStyle(depth)}>
-		${labelHtml(item.name)}
+		${labelHtml(item.name, item.icon)}
 		${ICON_EXPAND_MORE}
 	</button>
 	<div data-submenu-panel class="nav-submenu-panel">
@@ -130,6 +143,12 @@ const itemsHtml = renderItems(links, 0);
 		list-style: none;
 		margin: 0;
 		padding: 0;
+	}
+
+	/* 菜单项图标：比文字略突出一点，但压暗到 0.6，避免和右侧箭头抢视线 */
+	.nav-menu-multi .nav-menu-icon {
+		font-size: 1.125rem;
+		opacity: 0.6;
 	}
 
 	/* 展开后给子列表一条左侧引导线，并作为唯一的层级缩进来源 */

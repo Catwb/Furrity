@@ -98,3 +98,14 @@ define({
   --toc-width: calc((100vw - var(--page-width)) / 2 - 1rem)
   --toc-item-active: oklch(0.70 0.13 var(--hue)) oklch(0.35 0.07 var(--hue))
 })
+
+/*
+   声明当前配色方案的明暗，浏览器据此渲染「不属于页面 CSS」的那部分原生控件：
+   滚动条、<select> 的弹出列表、自动填充高亮、内置日期选择器。
+   不声明的话深色主题下这些位置会突然闪出白底，和页面撞色。
+*/
+:root
+  color-scheme: light
+:root.dark
+  color-scheme: dark
+

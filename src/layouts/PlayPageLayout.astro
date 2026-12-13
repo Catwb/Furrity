@@ -1,0 +1,33 @@
+---
+/**
+ * /play-* 系列页面的公共外壳：标题 + 可选引言 + 内容槽。
+ *
+ * 四个页面原本是同一段复制粘贴，标题还都没渲染出来 —— 点进去直接是设置面板
+ * 或者一个 iframe，不像个正经页面。这里统一收口，标题样式与友链页保持一致。
+ */
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+interface Props {
+	title: string;
+	/** 标题下面显示的一行说明 */
+	lead?: string;
+	/** 页面 meta description，不显示；不给就退回 lead */
+	metaDescription?: string;
+}
+
+const { title, lead, metaDescription } = Astro.props;
+---
+
+<MainGridLayout title={title} description={metaDescription ?? lead}>
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
+		<div class="card-base z-10 px-6 md:px-9 pt-6 pb-6 relative w-full">
+			<div class="relative">
+				<div class="transition w-full block font-bold mb-3 text-3xl md:text-[2.25rem]/[2.75rem] text-black/90 dark:text-white/90 md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)] before:absolute before:top-[0.75rem] before:left-[-1.125rem]">
+					{title}
+				</div>
+			</div>
+			{lead && <p class="text-sm text-black/70 dark:text-white/70">{lead}</p>}
+			<slot />
+		</div>
+	</div>
+</MainGridLayout>

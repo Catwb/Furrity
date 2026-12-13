@@ -1,7 +1,7 @@
-﻿---
+---
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PlayPageLayout from "@layouts/PlayPageLayout.astro";
 
 const page = await getEntry("spec", "play-eatcat");
 if (!page) throw new Error("Page not found: play-eatcat");
@@ -9,12 +9,9 @@ if (!page) throw new Error("Page not found: play-eatcat");
 const { Content } = await render(page);
 const title = page.data.title || page.id;
 ---
-<MainGridLayout title={title}>
-  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-    <div class="card-base z-10 px-9 py-6 relative w-full">
-      <Markdown class="mt-2">
-        <Content />
-      </Markdown>
-    </div>
-  </div>
-</MainGridLayout>
+
+<PlayPageLayout title={title}>
+	<Markdown class="mt-2">
+		<Content />
+	</Markdown>
+</PlayPageLayout>

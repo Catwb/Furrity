@@ -177,6 +177,11 @@ export const navBarConfig: NavBarConfig = {
 					url: "/encrypt/",
 					icon: "material-symbols:shield-lock-rounded",
 				},
+				{
+					name: "游戏厅",
+					url: "/play/",
+					icon: "material-symbols:sports-esports-rounded",
+				},
 			],
 		},
 		LinkPreset.Archive,

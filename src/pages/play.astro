@@ -1,0 +1,42 @@
+---
+import PlayPageLayout from "@layouts/PlayPageLayout.astro";
+import { gameList } from "../config/games";
+
+const games = [...gameList].sort((a, b) => {
+	// 自研的排前面，外链的往后放
+	if (a.source === b.source) return 0;
+	return a.source === "self" ? -1 : 1;
+});
+---
+
+<PlayPageLayout
+	title="游戏厅"
+	lead="几个随手能玩的小玩意。点开就玩，不用登录，也不会记下任何东西。"
+	metaDescription="龙星划空的小游戏合集：翻牌记忆、吃掉小猫咪、小空调，随手玩一局。"
+>
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+		{games.map((game) => (
+			<a
+				href={game.url}
+				class="group flex flex-col rounded-[var(--radius-large)] overflow-hidden border border-black/5 dark:border-white/10 bg-[var(--card-bg)] transition hover:border-[var(--primary)]/40 hover:shadow-sm active:scale-[0.98]"
+			>
+				<div class="flex items-center justify-center h-32 md:h-40 text-6xl md:text-7xl bg-[var(--btn-regular-bg)] transition group-hover:bg-[var(--btn-regular-bg-hover)]">
+					<span aria-hidden="true">{game.cover}</span>
+				</div>
+				<div class="flex flex-col gap-1.5 p-4">
+					<span class="font-bold text-black/85 dark:text-white/85 text-sm">
+						{game.title}
+					</span>
+					<span class="text-xs leading-relaxed text-black/60 dark:text-white/60">
+						{game.description}
+					</span>
+				</div>
+			</a>
+		))}
+	</div>
+
+	<p class="mt-6 text-xs leading-relaxed text-black/60 dark:text-white/60">
+		翻牌游戏是自己写的，另外两个嵌的是别人的站 ——
+		玩到一半卡住的话，那是外面那台机器的问题，不是本站坏了。
+	</p>
+</PlayPageLayout>

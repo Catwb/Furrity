@@ -22,13 +22,6 @@ margin: 0 auto;
 display: none;
 }
 
-/* 游戏标题 */
-.memory-game h2 {
-font-size: 1.5rem;
-color: #2c3e50;
-margin-bottom: 1rem;
-}
-
 /* 游戏信息 */
 .game-info {
 margin-bottom: 1rem;
@@ -53,11 +46,19 @@ perspective: 1000px;
 cursor: pointer;
 }
 
+/* 键盘走到这张牌时得有看得见的落点，否则 tab 进去完全不知道在哪 */
+.card:focus-visible {
+outline: 3px solid var(--primary);
+outline-offset: 2px;
+border-radius: 12px;
+}
+
 .card-inner {
 position: relative;
 width: 100%;
 height: 100%;
-transition: transform 0.6s;
+/* 翻牌要跟手：600ms 拖，压到 450ms 并显式给缓动，别靠浏览器的默认 ease */
+transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 transform-style: preserve-3d;
 }
 
@@ -76,16 +77,25 @@ align-items: center;
 border-radius: 10px;
 }
 
+/* 卡片正反面：底色一律走主题令牌，浅色/深色各有一套值。
+   原来写死 #3498db / #2c3e50，深色主题下卡背和卡片底几乎同色，看不出边界。 */
 .card-front {
-background-color: #3498db;
+background-color: var(--btn-regular-bg-hover);
+border: 1px solid var(--line-color);
 transform: rotateY(180deg);
 font-size: 1.5rem;
 }
 
 .card-back {
-background-color: #2c3e50;
+background-color: var(--codeblock-topbar-bg);
+border: 1px solid var(--line-color);
 color: white;
 font-size: 1.5rem;
+}
+
+/* 配对成功要一眼看得出：正面描一圈主题色，别只靠「没翻回去」来暗示 */
+.card.matched .card-front {
+box-shadow: inset 0 0 0 2px var(--primary);
 }
 
 /* 按钮样式 */
@@ -97,13 +107,13 @@ cursor: pointer;
 transition: all 0.3s ease;
 font-weight: bold;
 border: none;
-background-color: #3498db;
-color: white;
+background-color: var(--btn-regular-bg);
+color: var(--btn-content);
 margin: 0.5rem;
 }
 
 .game-btn:hover {
-background-color: #2980b9;
+background-color: var(--btn-regular-bg-hover);
 }
 
 /* 游戏结束界面 */
@@ -117,7 +127,7 @@ display: none;
 
 .final-score {
 font-size: 1.8rem;
-color: #3498db;
+color: var(--primary);
 margin: 1rem 0;
 }
 
@@ -142,7 +152,9 @@ min-width: 120px;
 .settings-row input, .settings-row select {
 padding: 0.5rem;
 border-radius: 4px;
-border: 1px solid #ddd;
+border: 1px solid var(--line-color);
+background-color: transparent;
+color: inherit;
 }
 </style>
 
@@ -261,6 +273,11 @@ card.className = 'card';
 card.dataset.emoji = emoji;
 card.dataset.index = index;
 
+// 牌面是 div + click，键盘和读屏按原来的写法都够不着
+card.tabIndex = 0;
+card.setAttribute('role', 'button');
+card.setAttribute('aria-label', '未翻开的卡牌');
+
 const cardInner = document.createElement('div');
 cardInner.className = 'card-inner';
 
@@ -277,6 +294,12 @@ cardInner.appendChild(cardBack);
 card.appendChild(cardInner);
 
 card.addEventListener('click', flipCard);
+card.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' || e.key === ' ') {
+e.preventDefault();
+flipCard.call(card);
+}
+});
 gameBoard.appendChild(card);
 });
 
@@ -311,6 +334,7 @@ return;
 
 // 翻转卡片
 selectedCard.classList.add('flipped');
+selectedCard.setAttribute('aria-label', `已翻开：${selectedCard.dataset.emoji}`);
 flippedCards.push(selectedCard);
 
 // 如果翻了两张牌，则进行匹配检查
@@ -324,6 +348,8 @@ const [firstCard, secondCard] = flippedCards;
 if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
 firstCard.classList.add('matched');
 secondCard.classList.add('matched');
+firstCard.setAttribute('aria-label', `已配对：${firstCard.dataset.emoji}`);
+secondCard.setAttribute('aria-label', `已配对：${secondCard.dataset.emoji}`);
 flippedCards = [];
 score += 10;
 scoreElement.textContent = score;
@@ -340,6 +366,8 @@ endGame();
 setTimeout(() => {
 firstCard.classList.remove('flipped');
 secondCard.classList.remove('flipped');
+firstCard.setAttribute('aria-label', '未翻开的卡牌');
+secondCard.setAttribute('aria-label', '未翻开的卡牌');
 flippedCards = [];
 }, 1000);
 }

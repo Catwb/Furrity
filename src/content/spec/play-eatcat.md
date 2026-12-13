@@ -2,4 +2,4 @@
 title: 吃掉小猫咪
 ---
 
-<iframe style="height: 800px; width: 100%; border: none;" src="https://qyeaty.netlify.app/"></iframe>
+<iframe style="height: clamp(600px, 88vh, 820px); width: 100%; border: none;" title="吃掉小猫咪" src="https://qyeaty.netlify.app/"></iframe>
